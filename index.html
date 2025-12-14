@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>天气 · 时间 · 番茄钟</title>
+
+  <style>
+    :root{
+      --bg:#070B16;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.04);
+      --text:#EAF0FF;
+      --muted: rgba(234,240,255,.72);
+      --faint: rgba(234,240,255,.52);
+
+      --border: rgba(255,255,255,.12);
+      --border2: rgba(255,255,255,.18);
+
+      --accent: #6EA8FF;
+      --accent2: #9B7BFF;
+      --ok: #34d399;
+      --danger: #fb7185;
+
+      --shadow: 0 18px 60px rgba(0,0,0,.40);
+      --shadow2: 0 10px 30px rgba(0,0,0,.30);
+
+      --r-xl: 20px;
+      --r-lg: 16px;
+      --r-md: 14px;
+
+      --gap: 12px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(110,168,255,.20), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(155,123,255,.18), transparent 55%),
+        radial-gradient(1100px 700px at 45% 90%, rgba(52,211,153,.10), transparent 55%),
+        linear-gradient(180deg, #050815 0%, #070B16 55%, #060A14 100%);
+    }
+
+    a{color:inherit}
+
+    .container{
+      max-width: 1020px;
+      margin: 26px auto;
+      padding: 0 16px 46px;
+    }
+
+    .header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom: 14px;
+    }
+
+    .h1{
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: .3px;
+      line-height: 1.1;
+    }
+
+    .sub{
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+      line-height: 1.6;
+      max-width: 720px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .row{display:flex; gap: var(--gap); flex-wrap:wrap}
+    .col{flex:1; min-width: 250px}
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      padding: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(12px);
+    }
+
+    .tab{
+      border:1px solid transparent;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 850;
+      letter-spacing: .2px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .tab:hover{ transform: translateY(-1px); }
+    .tab.active{
+      border-color: rgba(110,168,255,.55);
+      background: linear-gradient(90deg, rgba(110,168,255,.20), rgba(155,123,255,.16));
+    }
+
+    .small{font-size: 12px; color: var(--faint); letter-spacing: .15px}
+    .muted{color: var(--muted)}
+    .note{color: var(--muted); font-size: 13px; line-height: 1.55}
+
+    .hr{
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), transparent);
+      margin: 14px 0;
+    }
+
+    .input, select{
+      background: rgba(0,0,0,.24);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 11px 12px;
+      outline: none;
+      width: 100%;
+      transition: border-color .12s ease, transform .12s ease, box-shadow .12s ease;
+    }
+    .input:focus, select:focus{
+      border-color: rgba(110,168,255,.65);
+      box-shadow: 0 0 0 4px rgba(110,168,255,.10);
+    }
+    select{
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(234,240,255,.75) 50%),
+        linear-gradient(135deg, rgba(234,240,255,.75) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(1em + 2px), calc(100% - 13px) calc(1em + 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    .btn{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(110,168,255,.35);
+      box-shadow: var(--shadow2);
+    }
+    .btn:active{ transform: translateY(0px); }
+    .btn.primary{
+      border-color: rgba(110,168,255,.65);
+      background: linear-gradient(90deg, rgba(110,168,255,.26), rgba(155,123,255,.22));
+    }
+    .btn.danger{
+      border-color: rgba(251,113,133,.55);
+      background: rgba(251,113,133,.14);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      padding: 7px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .kpi{
+      font-size: 44px;
+      font-weight: 950;
+      letter-spacing: .6px;
+      line-height: 1.05;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .grid7{
+      display:grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px){
+      .grid7{grid-template-columns: repeat(3, minmax(0,1fr));}
+    }
+    @media (max-width: 620px){
+      .grid7{grid-template-columns: repeat(2, minmax(0,1fr));}
+      .tabs{border-radius: var(--r-xl)}
+    }
+
+    .day{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: var(--r-lg);
+      padding: 12px;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .day:hover{
+      transform: translateY(-2px);
+      border-color: rgba(110,168,255,.35);
+    }
+    .day .d{font-weight: 950; letter-spacing: .2px}
+    .day .t{font-size: 12px; color: var(--muted); margin-top: 6px}
+
+    .toast{
+      margin-top:10px;
+      border: 1px solid rgba(251,113,133,.35);
+      background: rgba(251,113,133,.10);
+      padding: 10px 12px;
+      border-radius: var(--r-lg);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="h1">天气 · 实时时间 · 番茄钟</div>
+        <div class="sub">纯前端单文件版：Open-Meteo 天气（免 Key）+ 可切换时区时间 + 番茄钟（持久化/恢复/提醒）。</div>
+      </div>
+
+      <!-- 顶部工具区（优化 UI） -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="badge">本地运行 · UI优化版</span>
+        <button class="btn" id="btn-clear">清空缓存</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="功能切换">
+      <button class="tab active" data-tab="weather">天气</button>
+      <button class="tab" data-tab="time">实时时间</button>
+      <button class="tab" data-tab="pomodoro">番茄钟</button>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <!-- WEATHER -->
+    <section id="panel-weather" class="card">
+      <div class="row" style="align-items:end">
+        <div class="col">
+          <div class="small">城市（中文/英文都行）</div>
+          <input class="input" id="w-city" placeholder="如：Singapore / 新加坡 / 北京" />
+        </div>
+        <div class="col">
+          <div class="small">候选地点（可选）</div>
+          <select id="w-choice" disabled>
+            <option>暂无候选</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn primary" id="w-query">查询天气</button>
+          <button class="btn" id="w-restore">恢复上次城市</button>
+        </div>
+      </div>
+
+      <div id="w-err" class="toast" style="display:none"></div>
+
+      <div class="hr"></div>
+
+      <div id="w-empty" class="note">请输入城市并点击“查询天气”。</div>
+
+      <div id="w-result" style="display:none">
+        <div class="row">
+          <div class="col">
+            <div class="badge" id="w-place">今日</div>
+            <div class="kpi" id="w-temp">--</div>
+            <div class="note" id="w-desc">--</div>
+            <div class="note" id="w-more">--</div>
+            <div class="small" style="margin-top:8px" id="w-cache-at"></div>
+          </div>
+          <div class="col">
+            <div class="note">
+              提示：天气数据来自 Open-Meteo（无需 Key）。如果城市名很常见，建议从候选地点里选更准确的结果。
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="small" style="margin-bottom:8px">未来 7 天</div>
+        <div class="grid7" id="w-grid"></div>
+      </div>
+    </section>
+
+    <!-- TIME -->
+    <section id="panel-time" class="card" style="display:none">
+      <div class="row" style="align-items:end">
+        <div class="col">
+          <div class="small">模式</div>
+          <select id="t-mode">
+            <option value="timezone">选择时区（IANA）</option>
+            <option value="offset">手动 UTC 偏移</option>
+          </select>
+        </div>
+
+        <div class="col" id="t-zone-wrap">
+          <div class="small">时区</div>
+          <select id="t-zone"></select>
+        </div>
+
+        <div class="col" id="t-offset-wrap" style="display:none">
+          <div class="small">UTC 偏移（分钟）</div>
+          <input class="input" id="t-offset" type="number" placeholder="例如：480 = UTC+8" />
+          <div class="small" style="margin-top:6px">例：UTC+8=480；UTC+0=0；UTC-5=-300</div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="t-copy">复制当前时间</button>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="badge" id="t-label">当前显示</div>
+      <div class="kpi mono" style="margin-top:10px" id="t-time">--:--:--</div>
+      <div class="note" id="t-date">--</div>
+      <div class="small" style="margin-top:10px">每秒自动更新；设置会保存在 localStorage，刷新不丢失。</div>
+    </section>
+
+    <!-- POMODORO -->
+    <section id="panel-pomodoro" class="card" style="display:none">
+      <div class="row">
+        <div class="col">
+          <div class="badge">阶段：<span id="p-phase">工作</span></div>
+          <div class="kpi mono" style="margin-top:10px" id="p-remaining">25:00</div>
+          <div class="note">
+            已完成番茄（工作）次数：<b id="p-total">0</b>　
+            当前轮次计数：<b id="p-round">0</b> / <span id="p-longEvery">4</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="p-start">开始</button>
+            <button class="btn" id="p-pause" style="display:none">暂停</button>
+            <button class="btn danger" id="p-reset">重置</button>
+            <button class="btn" data-setphase="work">切到工作</button>
+            <button class="btn" data-setphase="short">切到短休息</button>
+            <button class="btn" data-setphase="long">切到长休息</button>
+          </div>
+
+          <div id="p-toast" class="toast" style="display:none"></div>
+        </div>
+
+        <div class="col">
+          <div class="small">配置（分钟）</div>
+          <div class="row" style="margin-top:8px">
+            <div class="col">
+              <div class="small">工作</div>
+              <input class="input" id="p-workMin" type="number" min="1" />
+            </div>
+            <div class="col">
+              <div class="small">短休息</div>
+              <input class="input" id="p-shortMin" type="number" min="1" />
+            </div>
+            <div class="col">
+              <div class="small">长休息</div>
+              <input class="input" id="p-longMin" type="number" min="1" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <div class="small">每几次工作进入长休息</div>
+              <input class="input" id="p-longEveryInput" type="number" min="1" />
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div class="col">
+              <label class="badge" style="cursor:pointer">
+                <input type="checkbox" id="p-sound" /> 声音提醒
+              </label>
+            </div>
+            <div class="col">
+              <label class="badge" style="cursor:pointer">
+                <input type="checkbox" id="p-notify" /> 浏览器通知
+              </label>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="note">
+            说明：计时基于真实时间差扣减，切 Tab/最小化/刷新后仍能尽量恢复（localStorage 保存状态）。
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* ===========================
+   Helpers (localStorage)
+=========================== */
+const LS = {
+  get(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch{ return fallback; }
+  },
+  set(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch{}
+  },
+  del(key){
+    try{ localStorage.removeItem(key); }catch{}
+  }
+};
+
+document.getElementById('btn-clear').addEventListener('click', ()=>{
+  if(confirm('确定清空本地缓存（城市/时区/番茄钟状态）吗？')){
+    Object.keys(localStorage).forEach(k=>{
+      if(k.startsWith('app.')) localStorage.removeItem(k);
+    });
+    location.reload();
+  }
+});
+
+/* ===========================
+   Tabs
+=========================== */
+const tabs = document.querySelectorAll('.tab');
+const panels = {
+  weather: document.getElementById('panel-weather'),
+  time: document.getElementById('panel-time'),
+  pomodoro: document.getElementById('panel-pomodoro')
+};
+
+let currentTab = LS.get('app.ui.tab', 'weather');
+
+function setTab(name){
+  currentTab = name;
+  LS.set('app.ui.tab', name);
+  tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  Object.entries(panels).forEach(([k, el])=>{
+    el.style.display = (k === name) ? '' : 'none';
+  });
+}
+tabs.forEach(b => b.addEventListener('click', ()=> setTab(b.dataset.tab)));
+setTab(currentTab);
+
+/* ===========================
+   Weather (Open-Meteo)
+=========================== */
+const wCity = document.getElementById('w-city');
+const wChoice = document.getElementById('w-choice');
+const wQueryBtn = document.getElementById('w-query');
+const wRestoreBtn = document.getElementById('w-restore');
+const wErr = document.getElementById('w-err');
+const wEmpty = document.getElementById('w-empty');
+const wResult = document.getElementById('w-result');
+const wPlace = document.getElementById('w-place');
+const wTemp = document.getElementById('w-temp');
+const wDesc = document.getElementById('w-desc');
+const wMore = document.getElementById('w-more');
+const wCacheAt = document.getElementById('w-cache-at');
+const wGrid = document.getElementById('w-grid');
+
+const W_CACHE_KEY = 'app.weather.cache';
+let wCache = LS.get(W_CACHE_KEY, { city: 'Singapore' });
+wCity.value = wCache.city || '';
+
+let wChoices = [];
+let wChoiceIdx = 0;
+let wDebounceTimer = null;
+
+function weatherCodeText(code){
+  if(code === 0) return "晴";
+  if([1,2].includes(code)) return "多云";
+  if(code === 3) return "阴";
+  if([45,48].includes(code)) return "雾";
+  if(code >= 51 && code <= 57) return "毛毛雨";
+  if(code >= 61 && code <= 67) return "雨";
+  if(code >= 71 && code <= 77) return "雪";
+  if(code >= 80 && code <= 82) return "阵雨";
+  if(code >= 95 && code <= 99) return "雷暴";
+  return `天气码 ${code}`;
+}
+function formatDay(dateStr){
+  const d = new Date(dateStr + "T00:00:00");
+  const w = ["日","一","二","三","四","五","六"][d.getDay()];
+  return `${d.getMonth()+1}/${d.getDate()} 周${w}`;
+}
+
+/* UI 优化：错误提示更清晰 */
+function showWErr(msg){
+  if(!msg){ wErr.style.display='none'; wErr.textContent=''; return; }
+  wErr.style.display='';
+  wErr.style.color='var(--text)';
+  wErr.innerHTML = `<b style="color:var(--danger)">⚠ 出错：</b> ${msg}`;
+}
+
+function renderWeatherFromCache(){
+  const last = wCache.last;
+  if(!last){ wEmpty.style.display=''; wResult.style.display='none'; return; }
+  wEmpty.style.display='none';
+  wResult.style.display='';
+  const today = last.today;
+  wPlace.textContent = `今日 · ${wCache.picked?.name || wCache.city || ''}`;
+  wTemp.textContent = `${today.temp}°C`;
+  wDesc.textContent = `${weatherCodeText(today.weatherCode)} · 体感 ${today.feelsLike}°C`;
+  wMore.textContent = `湿度 ${today.humidity}% · 风速 ${today.windSpeed} km/h`;
+  const at = new Date(last.at);
+  wCacheAt.textContent = `缓存时间：${at.toLocaleString()}`;
+
+  wGrid.innerHTML = '';
+  last.daily.forEach(d=>{
+    const div = document.createElement('div');
+    div.className='day';
+    div.innerHTML = `
+      <div class="d">${formatDay(d.date)}</div>
+      <div class="t">${weatherCodeText(d.weatherCode)}</div>
+      <div style="margin-top:10px;font-weight:950">
+        ${d.tMax}° / <span class="muted">${d.tMin}°</span>
+      </div>
+    `;
+    wGrid.appendChild(div);
+  });
+}
+renderWeatherFromCache();
+
+async function geocodeCity(q){
+  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
+  url.searchParams.set("name", q);
+  url.searchParams.set("count", "5");
+  url.searchParams.set("language", "zh");
+  url.searchParams.set("format", "json");
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("地理编码请求失败");
+  const data = await res.json();
+  const results = (data?.results ?? []);
+  return results.map(r => ({
+    label: `${r.name}${r.country ? ` · ${r.country}` : ""}`,
+    lat: r.latitude,
+    lon: r.longitude,
+    timezone: r.timezone
+  }));
+}
+
+async function fetchForecast(lat, lon, timezone){
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", String(lat));
+  url.searchParams.set("longitude", String(lon));
+  url.searchParams.set("timezone", timezone || "auto");
+  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m");
+  url.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min");
+  url.searchParams.set("forecast_days", "7");
+
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("天气请求失败");
+  const data = await res.json();
+
+  const c = data.current;
+  const today = {
+    temp: Math.round(c.temperature_2m * 10)/10,
+    feelsLike: Math.round(c.apparent_temperature * 10)/10,
+    humidity: Math.max(0, Math.min(100, Number(c.relative_humidity_2m))),
+    windSpeed: Math.round(c.wind_speed_10m * 10)/10,
+    weatherCode: Number(c.weather_code)
+  };
+
+  const d = data.daily;
+  const daily = d.time.map((date, i)=>({
+    date,
+    weatherCode: Number(d.weather_code[i]),
+    tMax: Math.round(d.temperature_2m_max[i] * 10)/10,
+    tMin: Math.round(d.temperature_2m_min[i] * 10)/10
+  }));
+
+  return { today, daily };
+}
+
+function setChoices(opts){
+  wChoices = opts;
+  wChoiceIdx = 0;
+  if(!opts.length){
+    wChoice.disabled = true;
+    wChoice.innerHTML = `<option>暂无候选</option>`;
+    return;
+  }
+  wChoice.disabled = false;
+  wChoice.innerHTML = opts.map((o, i)=> `<option value="${i}">${o.label}</option>`).join('');
+  wChoice.value = "0";
+}
+
+wChoice.addEventListener('change', ()=>{ wChoiceIdx = Number(wChoice.value || 0); });
+
+wCity.addEventListener('input', ()=>{
+  const q = wCity.value.trim();
+  showWErr(null);
+  if(wDebounceTimer) clearTimeout(wDebounceTimer);
+  if(!q){ setChoices([]); return; }
+  wDebounceTimer = setTimeout(async ()=>{
+    try{
+      const opts = await geocodeCity(q);
+      setChoices(opts);
+    }catch(e){
+      setChoices([]);
+      showWErr(e?.message || '地理编码失败');
+    }
+  }, 400);
+});
+
+wRestoreBtn.addEventListener('click', ()=>{
+  wCache = LS.get(W_CACHE_KEY, { city: 'Singapore' });
+  wCity.value = wCache.city || '';
+  showWErr(null);
+});
+
+wQueryBtn.addEventListener('click', async ()=>{
+  const q = wCity.value.trim();
+  if(!q) return;
+
+  wQueryBtn.disabled = true;
+  wQueryBtn.textContent = "查询中...";
+  showWErr(null);
+
+  try{
+    let pick = wChoices[wChoiceIdx];
+    if(!pick){
+      const opts = await geocodeCity(q);
+      if(!opts.length) throw new Error("未找到该城市，请换个关键词");
+      pick = opts[0];
+      setChoices(opts);
+    }
+    const { today, daily } = await fetchForecast(pick.lat, pick.lon, pick.timezone || "auto");
+    wCache = {
+      city: q,
+      picked: { name: pick.label, lat: pick.lat, lon: pick.lon, timezone: pick.timezone },
+      last: { at: Date.now(), today, daily }
+    };
+    LS.set(W_CACHE_KEY, wCache);
+    renderWeatherFromCache();
+  }catch(e){
+    showWErr(e?.message || "查询失败");
+  }finally{
+    wQueryBtn.disabled = false;
+    wQueryBtn.textContent = "查询天气";
+  }
+});
+
+/* ===========================
+   Time
+=========================== */
+const COMMON_TIMEZONES = [
+  "Asia/Shanghai","Asia/Singapore","Asia/Tokyo","UTC",
+  "Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Australia/Sydney"
+];
+const T_KEY = "app.time.settings";
+let tSettings = LS.get(T_KEY, { mode:"timezone", tz:"Asia/Singapore", offsetMinutes: 480 });
+
+const tMode = document.getElementById('t-mode');
+const tZone = document.getElementById('t-zone');
+const tZoneWrap = document.getElementById('t-zone-wrap');
+const tOffsetWrap = document.getElementById('t-offset-wrap');
+const tOffset = document.getElementById('t-offset');
+const tCopy = document.getElementById('t-copy');
+const tLabel = document.getElementById('t-label');
+const tTime = document.getElementById('t-time');
+const tDate = document.getElementById('t-date');
+
+tZone.innerHTML = COMMON_TIMEZONES.map(z=> `<option value="${z}">${z}</option>`).join('');
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function formatWithOffset(now, offsetMinutes){
+  const utcMs = now.getTime() + now.getTimezoneOffset()*60000;
+  const target = new Date(utcMs + offsetMinutes*60000);
+  const w = ["日","一","二","三","四","五","六"][target.getDay()];
+  return {
+    date: `${target.getFullYear()}-${pad2(target.getMonth()+1)}-${pad2(target.getDate())} 周${w}`,
+    time: `${pad2(target.getHours())}:${pad2(target.getMinutes())}:${pad2(target.getSeconds())}`
+  };
+}
+function updateTimeUI(){
+  const now = new Date();
+  if(tSettings.mode === 'timezone'){
+    const fmtDate = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: tSettings.tz, year:"numeric", month:"2-digit", day:"2-digit", weekday:"short"
+    });
+    const fmtTime = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: tSettings.tz, hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false
+    });
+    tLabel.textContent = `当前显示：${tSettings.tz}`;
+    tTime.textContent = fmtTime.format(now);
+    tDate.textContent = fmtDate.format(now);
+  }else{
+    const x = formatWithOffset(now, Number(tSettings.offsetMinutes||0));
+    const sign = tSettings.offsetMinutes >= 0 ? '+' : '-';
+    const abs = Math.abs(Number(tSettings.offsetMinutes||0));
+    const hh = Math.floor(abs/60), mm = abs%60;
+    const label = `UTC${sign}${pad2(hh)}:${pad2(mm)}`;
+    tLabel.textContent = `当前显示：${label}`;
+    tTime.textContent = x.time;
+    tDate.textContent = x.date;
+  }
+}
+function applyTimeSettingsToUI(){
+  tMode.value = tSettings.mode;
+  tZone.value = tSettings.tz;
+  tOffset.value = String(tSettings.offsetMinutes ?? 0);
+  if(tSettings.mode === 'timezone'){
+    tZoneWrap.style.display = '';
+    tOffsetWrap.style.display = 'none';
+  }else{
+    tZoneWrap.style.display = 'none';
+    tOffsetWrap.style.display = '';
+  }
+  updateTimeUI();
+}
+applyTimeSettingsToUI();
+setInterval(updateTimeUI, 1000);
+
+tMode.addEventListener('change', ()=>{
+  tSettings.mode = tMode.value;
+  LS.set(T_KEY, tSettings);
+  applyTimeSettingsToUI();
+});
+tZone.addEventListener('change', ()=>{
+  tSettings.tz = tZone.value;
+  LS.set(T_KEY, tSettings);
+});
+tOffset.addEventListener('input', ()=>{
+  tSettings.offsetMinutes = Number(tOffset.value || 0);
+  LS.set(T_KEY, tSettings);
+});
+tCopy.addEventListener('click', async ()=>{
+  const text = `${tDate.textContent} ${tTime.textContent} (${tLabel.textContent.replace('当前显示：','')})`;
+  try{
+    await navigator.clipboard.writeText(text);
+    alert("已复制到剪贴板");
+  }catch{
+    prompt("复制失败，请手动复制：", text);
+  }
+});
+
+/* ===========================
+   Pomodoro
+=========================== */
+const P_SETTINGS_KEY = "app.pomodoro.settings";
+const P_STATE_KEY = "app.pomodoro.state";
+
+let pSettings = LS.get(P_SETTINGS_KEY, {
+  workMin:25, shortMin:5, longMin:15, longEvery:4, sound:true, notifications:true
+});
+
+function msFromMin(m){ return Math.max(1, Number(m||1)) * 60000; }
+function formatMs(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const mm = Math.floor(s/60);
+  const ss = s%60;
+  return `${pad2(mm)}:${pad2(ss)}`;
+}
+function phaseLabel(p){ return p==='work'?'工作':(p==='short'?'短休息':'长休息'); }
+function nextPhase(current, workDone, longEvery){
+  if(current === 'work') return (workDone % longEvery === 0) ? 'long' : 'short';
+  return 'work';
+}
+function beep(){
+  try{
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = 880;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); ctx.close(); }, 350);
+  }catch{}
+}
+async function ensureNotifyPerm(){
+  if(!('Notification' in window)) return false;
+  if(Notification.permission === 'granted') return true;
+  if(Notification.permission === 'denied') return false;
+  const res = await Notification.requestPermission();
+  return res === 'granted';
+}
+
+const pPhaseEl = document.getElementById('p-phase');
+const pRemainEl = document.getElementById('p-remaining');
+const pTotalEl = document.getElementById('p-total');
+const pRoundEl = document.getElementById('p-round');
+const pLongEveryEl = document.getElementById('p-longEvery');
+const pStartBtn = document.getElementById('p-start');
+const pPauseBtn = document.getElementById('p-pause');
+const pResetBtn = document.getElementById('p-reset');
+const pToast = document.getElementById('p-toast');
+
+const pWorkMin = document.getElementById('p-workMin');
+const pShortMin = document.getElementById('p-shortMin');
+const pLongMin = document.getElementById('p-longMin');
+const pLongEveryInput = document.getElementById('p-longEveryInput');
+const pSound = document.getElementById('p-sound');
+const pNotify = document.getElementById('p-notify');
+
+function defaultMs(){
+  return {
+    work: msFromMin(pSettings.workMin),
+    short: msFromMin(pSettings.shortMin),
+    long: msFromMin(pSettings.longMin)
+  };
+}
+
+let pState = LS.get(P_STATE_KEY, {
+  phase:'work',
+  isRunning:false,
+  remainingMs: defaultMs().work,
+  workDone:0,
+  totalPomodoros:0,
+  lastTickAt: null
+});
+
+function showPToast(msg){
+  if(!msg){ pToast.style.display='none'; pToast.textContent=''; return; }
+  pToast.style.display='';
+  pToast.textContent = "⏰ " + msg;
+  setTimeout(()=> showPToast(null), 2500);
+}
+
+async function notify(title, body){
+  if(pSettings.sound) beep();
+  if(pSettings.notifications){
+    const ok = await ensureNotifyPerm();
+    if(ok){
+      new Notification(title, { body });
+      return;
+    }
+  }
+  showPToast(`${title}：${body}`);
+}
+
+function applyPomodoroSettingsToUI(){
+  pWorkMin.value = pSettings.workMin;
+  pShortMin.value = pSettings.shortMin;
+  pLongMin.value = pSettings.longMin;
+  pLongEveryInput.value = pSettings.longEvery;
+  pLongEveryEl.textContent = pSettings.longEvery;
+  pSound.checked = !!pSettings.sound;
+  pNotify.checked = !!pSettings.notifications;
+}
+
+function renderPomodoro(){
+  pPhaseEl.textContent = phaseLabel(pState.phase);
+  pRemainEl.textContent = formatMs(pState.remainingMs);
+  pTotalEl.textContent = pState.totalPomodoros;
+  const le = Math.max(1, Number(pSettings.longEvery||4));
+  pRoundEl.textContent = (pState.workDone % le);
+  pLongEveryEl.textContent = le;
+
+  if(pState.isRunning){
+    pStartBtn.style.display='none';
+    pPauseBtn.style.display='';
+  }else{
+    pStartBtn.style.display='';
+    pPauseBtn.style.display='none';
+  }
+}
+
+function savePomodoro(){
+  LS.set(P_SETTINGS_KEY, pSettings);
+  LS.set(P_STATE_KEY, pState);
+}
+
+applyPomodoroSettingsToUI();
+
+(function restoreOnLoad(){
+  if(pState.isRunning && pState.lastTickAt){
+    const elapsed = Date.now() - pState.lastTickAt;
+    if(elapsed > 0){
+      pState.remainingMs = Math.max(0, pState.remainingMs - elapsed);
+      pState.lastTickAt = Date.now();
+      savePomodoro();
+    }
+  }
+})();
+
+renderPomodoro();
+
+let pTimer = null;
+
+function startPomodoro(){
+  if(pState.isRunning) return;
+  pState.isRunning = true;
+  pState.lastTickAt = Date.now();
+  savePomodoro();
+  renderPomodoro();
+
+  if(pTimer) clearInterval(pTimer);
+  pTimer = setInterval(tickPomodoro, 250);
+}
+
+function pausePomodoro(){
+  if(!pState.isRunning) return;
+  pState.isRunning = false;
+  pState.lastTickAt = null;
+  savePomodoro();
+  renderPomodoro();
+  if(pTimer){ clearInterval(pTimer); pTimer=null; }
+}
+
+function resetPomodoro(){
+  pausePomodoro();
+  const ms = defaultMs();
+  pState.remainingMs = ms[pState.phase];
+  savePomodoro();
+  renderPomodoro();
+}
+
+function switchPhase(phase){
+  pausePomodoro();
+  pState.phase = phase;
+  pState.remainingMs = defaultMs()[phase];
+  savePomodoro();
+  renderPomodoro();
+}
+
+async function tickPomodoro(){
+  if(!pState.isRunning) return;
+  const now = Date.now();
+  const last = pState.lastTickAt || now;
+  const elapsed = now - last;
+  pState.lastTickAt = now;
+  pState.remainingMs = Math.max(0, pState.remainingMs - elapsed);
+
+  if(pState.remainingMs === 0){
+    const finished = pState.phase;
+
+    if(finished === 'work'){
+      pState.workDone += 1;
+      pState.totalPomodoros += 1;
+    }
+
+    const le = Math.max(1, Number(pSettings.longEvery||4));
+    const np = nextPhase(finished, pState.workDone, le);
+    pState.phase = np;
+    pState.remainingMs = defaultMs()[np];
+    savePomodoro();
+    renderPomodoro();
+    await notify(`${phaseLabel(finished)}结束`, `进入：${phaseLabel(np)}`);
+    return;
+  }
+
+  savePomodoro();
+  renderPomodoro();
+}
+
+pStartBtn.addEventListener('click', startPomodoro);
+pPauseBtn.addEventListener('click', pausePomodoro);
+pResetBtn.addEventListener('click', resetPomodoro);
+
+document.querySelectorAll('[data-setphase]').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchPhase(btn.dataset.setphase));
+});
+
+function onSettingsChange(){
+  pSettings.workMin = Number(pWorkMin.value || 25);
+  pSettings.shortMin = Number(pShortMin.value || 5);
+  pSettings.longMin = Number(pLongMin.value || 15);
+  pSettings.longEvery = Math.max(1, Number(pLongEveryInput.value || 4));
+  pSettings.sound = !!pSound.checked;
+  pSettings.notifications = !!pNotify.checked;
+  LS.set(P_SETTINGS_KEY, pSettings);
+
+  if(!pState.isRunning){
+    pState.remainingMs = defaultMs()[pState.phase];
+    LS.set(P_STATE_KEY, pState);
+  }
+
+  applyPomodoroSettingsToUI();
+  renderPomodoro();
+}
+
+[pWorkMin, pShortMin, pLongMin, pLongEveryInput, pSound, pNotify].forEach(el=>{
+  el.addEventListener('input', onSettingsChange);
+  el.addEventListener('change', onSettingsChange);
+});
+
+document.addEventListener('visibilitychange', ()=>{
+  if(pState.isRunning){
+    pState.lastTickAt = Date.now();
+    savePomodoro();
+  }
+});
+
+/* ===========================
+   Auto-init: 给天气输入触发一次候选
+=========================== */
+if(wCity.value.trim()){
+  const evt = new Event('input');
+  wCity.dispatchEvent(evt);
+}
+</script>
+</body>
+</html>
